@@ -20,6 +20,9 @@ windows.
   `apple-touch-icon.png` in `website/public`); edit the script, not the generated
   files. If you change the headline's words, measure them again with
   `uv run scripts/readme/measure_headline.py` and update `ADVANCE`.
+  `make readme-hero` needs `uv` and Chrome or Chromium. GitHub has no API for
+  social previews, so `assets/zquota-social-card.png` is uploaded by hand in the
+  repository settings.
 - Keep GitHub Actions, labels, Dependabot, and release-drafter metadata under
   `.github/`.
 - Treat `website/` as a first-party release surface, not a throwaway demo. It
