@@ -197,19 +197,10 @@ make version-check
 `make fmt` formats with black and `make build` builds the Python package. The
 [docs site](https://netspeedy.github.io/zquota/) is built with Astro and Starlight
 from `website/`, and its [README](website/README.md) covers the `make website-*`
-targets and how the site is published. If you add, rename or remove a flag, update
-the CLI reference page in the same change: `tests/test_docs.py` fails until the
-page matches. Releases are automated; [docs/release.md](docs/release.md) describes
-the flow.
+targets. If you add, rename or remove a flag, update the CLI reference page in the
+same change: `tests/test_docs.py` fails until the page matches.
 
-Issues and pull requests are welcome. [AGENTS.md](AGENTS.md) has the full repository
-conventions.
-
-The banner, both social cards and the docs site's mark and icons come from
-`scripts/readme/build_readme_hero.py`. Change the script and run `make readme-hero`
-to rebuild them all; you'll need `uv` and Chrome or Chromium. GitHub has no API for
-social previews, so the GitHub card, `assets/zquota-social-card.png`, is uploaded by
-hand in the repository settings.
+Issues and pull requests are welcome.
 
 ## License
 
