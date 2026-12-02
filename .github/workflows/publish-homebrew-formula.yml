@@ -111,8 +111,7 @@ jobs:
           gh repo clone "${tap_repo}" "${tmpdir}/tap" -- --depth=1
           mkdir -p "${tmpdir}/tap/Formula"
 
-          # The formula is written here, as the other netspeedy formulae are, so change it here and
-          # the next stable release publishes it.
+          # The formula is written here, so change it here and the next stable release publishes it.
           cat > "${tmpdir}/tap/Formula/zquota.rb" <<EOF
           class Zquota < Formula
             include Language::Python::Shebang
