@@ -9,8 +9,8 @@ windows.
 - Keep unit tests in `tests/` and prefer stdlib `unittest` unless the project
   deliberately adopts another test runner.
 - Keep user-facing docs in the docs site (`website/`) and `README.md`. The files
-  in `docs/` other than `release.md` are pointers kept so old links still land
-  somewhere; don't add guides there.
+  in `docs/` are pointers kept so old links still land somewhere; don't add
+  guides there.
 - Keep Debian packaging metadata in `debian/`.
 - Keep release helper scripts in `scripts/`.
 - Keep the README hero generator in `scripts/readme/`. `make readme-hero` generates
@@ -93,7 +93,9 @@ windows.
   ```
 - Build the docs site, then validate the built output (pages, search index,
   icons, share card and every internal link). The check reads `website/dist`,
-  so it always runs after the build:
+  so it always runs after the build. The build always starts with a fresh
+  content cache (`astro build --force`), because Astro doesn't notice edits to
+  the Markdown plugins in `website/src/lib`:
   ```bash
   make website-install
   make website-build
@@ -105,15 +107,17 @@ windows.
   ```bash
   make website-test
   ```
-- Screenshot the built site in both themes at desktop and phone widths:
+- Screenshot the built site in both themes at desktop and phone widths. The
+  first run downloads the Chrome build Puppeteer pins:
   ```bash
   make website-capture
   ```
 - Serve the site with live reload while editing pages with `make website-dev`.
   When Astro detects an agent it starts the server in the background and
   returns, so stop it afterwards with `cd website && npx astro dev stop`.
-  `website/README.md` summarises the folder, its targets and how it's
-  published; keep it in step when any of those change.
+  Search only works in a build, because Pagefind indexes the finished pages.
+  `website/README.md` summarises the folder and its targets for contributors;
+  keep it in step when either changes.
 - Build the Debian package when a Debian build environment is available:
   ```bash
   make package
@@ -167,6 +171,30 @@ windows.
 - Release-note categories and version bump behavior are shared between
   `.github/release-drafter.yml` and `scripts/next-release.sh`; update them
   together.
+- `feat:` bumps the minor version; `fix:`, `perf:`, `revert:`, `build:`,
+  `deps:`, `packaging:` and `release:` bump the patch; a `!` after the type or a
+  `BREAKING CHANGE:` footer bumps the major. `docs:`, `ci:`, `chore:`, `test:`
+  and `refactor:` don't cut a release.
+- Dependabot prefixes its pip updates `deps:`, its GitHub Actions updates `ci:`
+  and the docs site's npm updates `chore:`, so a site dependency bump doesn't
+  cut a release.
+- Automated Release Candidate runs when Build and Validate passes on a push to
+  `main`. If the source versions don't match the next stable tag, it commits the
+  update (`scripts/update-release-metadata.sh`) and stops; validation of that
+  commit starts it again, and then it tags `vX.Y.Z-rc.N`. Release Assets
+  publishes the candidate as a prerelease.
+- Once the candidate's assets are published, the same run asks
+  `scripts/automated-only.sh` whether every release-bearing commit since the
+  last stable tag came from Dependabot, Renovate, `github-actions[bot]` or
+  netspeedybot, matched by author email. If so, it tags the same commit stable
+  and waits for the stable Release Assets and Publish Signed Debian Repository
+  runs. Otherwise the candidate waits for a manual run of Promote Release
+  Candidate with its tag, which is also how to finish an automated run that
+  failed before the stable tag was pushed.
+- `RELEASE_AUTOMATION_TOKEN` (contents and workflows write) pushes the metadata
+  commits and the release tags, because a push made with `GITHUB_TOKEN` doesn't
+  start the workflows that follow; metadata commits and stable tags fail
+  without it. Publish Homebrew Formula uses it to push to the tap.
 - The release automation publishes a source archive, Debian package, Debian
   source package files, `sha256sums.txt`, a signed stable APT repository on
   GitHub Pages, and an updated Homebrew formula to the shared netspeedy tap,
@@ -176,6 +204,46 @@ windows.
   which fills in the release tarball's URL and SHA256 and pushes it to
   `Formula/zquota.rb` in `netspeedy/homebrew-tap`. Change the formula there; the
   tap's copy is overwritten on each stable release.
+- The site and the signed APT repository share the Pages root, so every deploy
+  publishes both. Publish Signed Debian Repository deploys on a stable tag and
+  then dispatches Deploy Pages Site, which also runs on every push to `main`,
+  after a new docs archive and on dispatch, and rebuilds the site on top of the
+  last published APT snapshot (the `pages-snapshot` branch).
+- Both Pages workflows first download every docs archive
+  (`scripts/download-docs-archives.sh`), then build the latest line with a JSON
+  file in `SITE_METADATA_FILE` holding the stable release's tag, the archive
+  key's fingerprint and the archived lines (`docs_versions`), and publish that
+  file as `website-metadata.json`. The build lists the lines in the root's
+  `versions.json`, which archived lines read when they load so their menus
+  include newer lines. The archives are copied into the build before `make
+  website-check`, so the check follows the version menu into them. Publish
+  Signed Debian Repository takes the tag and fingerprint from the tag and key it
+  signs with, Deploy Pages Site from the restored snapshot; local and pull
+  request builds have no file, so they show the newest local tag and leave the
+  fingerprint out.
+- CI builds the site on the newest Node 22 (`check-latest` in setup-node),
+  because a runner's cached Node can be older than the `engines` minimum in
+  `website/package.json`.
+- The first stable release of a new line (`vX.Y.0`) archives the outgoing
+  line's docs. Release Assets finds the last commit before the new line with
+  `scripts/docs-archive-commit.sh` (the same `feat:` and breaking-change rules
+  as `next-release.sh`), builds it with `SITE_ARCHIVE` set to the old line,
+  attaches it to that line's last release as `zquota-docs-vX.Y.tar.gz` and
+  dispatches Deploy Pages Site. Lines whose last commit predates the Starlight
+  site are skipped. v0.1 gets the first archive, when v0.2.0 ships.
+- A failed archive doesn't fail the release: the job warns and the line stays
+  unpublished. To build one by hand, check out the commit the script prints,
+  build it with the line set, upload it and redeploy. Without
+  `SITE_METADATA_FILE` the pages leave out the APT fingerprint; the docs-archive
+  job in `.github/workflows/release-assets.yml` shows how to write it.
+  ```bash
+  git checkout "$(bash scripts/docs-archive-commit.sh v0.1.4 v0.2.0)"
+  SITE_ARCHIVE=v0.1 make website-build
+  SITE_ARCHIVE=v0.1 make website-check
+  tar -C website/dist -czf zquota-docs-v0.1.tar.gz .
+  gh release upload v0.1.4 zquota-docs-v0.1.tar.gz --clobber
+  gh workflow run deploy-pages-site.yml
+  ```
 - Keep `Makefile` as the contributor-facing source of truth for common local
   validation commands.
 
@@ -193,13 +261,13 @@ windows.
   output format changes, save such a response as JSON, run zquota against it
   with `--api-url file:///path/to/response.json` (no network needed) and paste
   what it prints, rather than editing the samples by hand.
-- Update `docs/release.md` when release workflows, tag rules, or published
-  artifacts change.
+- Update the release and publishing notes under Versioning, Release, and
+  Packaging Rules when release workflows, tag rules, published artifacts or the
+  workflows that publish the site change.
 - Update the site's Installation page when installation, artifact, or APT
   repository behavior changes.
-- Update `website/README.md` and the Website section of `docs/release.md` when
-  the `make website-*` targets, the site's build inputs, or the workflows that
-  publish it change.
+- Update `website/README.md` when the `make website-*` targets or the site's
+  build inputs change.
 - Keep examples realistic, copyable, and free of real secrets.
 - Public docs should not reference private machine paths or internal-only
   repository locations.
@@ -217,7 +285,8 @@ windows.
   recovery dispatches.
 - Automation auto-merge may approve and merge only trusted automation authors:
   Dependabot and GitHub automation bot accounts explicitly listed in
-  `.github/workflows/automation-auto-merge.yml`.
+  `.github/workflows/automation-auto-merge.yml`, and only once Build and
+  Validate has passed for the pull request's current head commit.
 - Never broaden auto-approval to general contributor pull requests.
 - Release and publish tags must point to commits already contained in `main`;
   keep that verification in place.
@@ -232,7 +301,8 @@ windows.
 - Keep changes focused by concern: runtime behavior, tests, docs, and release
   automation should be easy to review.
 - Use conventional commit subjects for release-bearing work:
-  `feat:`, `fix:`, `perf:`, `build:`, `deps:`, or `release:`.
+  `feat:`, `fix:`, `perf:`, `revert:`, `build:`, `deps:`, `packaging:` or
+  `release:`.
 - Documentation, CI, test, and maintenance-only changes should not cause a
   release bump unless paired with an intentional shipped behavior change.
 - Do not mention prompts, AI assistance, or internal instruction sources in PR
