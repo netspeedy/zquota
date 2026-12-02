@@ -36,7 +36,7 @@ zquota needs Python 3.12 or newer. On macOS or Linux, Homebrew is the easiest ro
 brew install netspeedy/tap/zquota
 ```
 
-> On recent Homebrew, new third-party taps require explicit trust. If installation is refused, run `brew trust netspeedy/tap` once, then install again.
+> Recent Homebrew won't install from a third-party tap until you trust it. If the install is refused, run `brew trust netspeedy/tap` once and try again.
 
 On Debian and Ubuntu, use the signed APT repository:
 
@@ -133,7 +133,7 @@ and the process list, so the environment variable is the better habit.
 
 ## Output formats
 
-Only one format flag can be used at a time:
+You can only use one format flag at a time:
 
 | Format | Flag | Use case |
 |---|---|---|
@@ -184,7 +184,7 @@ python3 -m venv .venv
 python3 -m pip install -e '.[dev]'
 ```
 
-These checks are the minimum before a change lands:
+At the very least, run these before you open a pull request:
 
 ```bash
 make fmt-check
@@ -202,19 +202,14 @@ the CLI reference page in the same change: `tests/test_docs.py` fails until the
 page matches. Releases are automated; [docs/release.md](docs/release.md) describes
 the flow.
 
-The banner at the top of this page and the social cards are generated. Edit the
-copy, layout or timing in `scripts/readme/build_readme_hero.py` and run `make
-readme-hero`. That rebuilds `assets/zquota-readme-hero.svg`, the website's share
-card, mark and icons, and `assets/zquota-social-card.png`, which is the
-image for GitHub's social preview and is uploaded by hand in the repository
-settings. It runs the script with `uv`, which installs the pinned fontTools it
-subsets the fonts with, and renders the cards with headless Chrome or Chromium. The
-fonts come from assets.netspeedy.io, so the first run needs network access. If you
-change the headline's words, measure them again with `uv run
-scripts/readme/measure_headline.py`.
-
 Issues and pull requests are welcome. [AGENTS.md](AGENTS.md) has the full repository
 conventions.
+
+The banner, both social cards and the docs site's mark and icons come from
+`scripts/readme/build_readme_hero.py`. Change the script and run `make readme-hero`
+to rebuild them all; you'll need `uv` and Chrome or Chromium. GitHub has no API for
+social previews, so the GitHub card, `assets/zquota-social-card.png`, is uploaded by
+hand in the repository settings.
 
 ## License
 

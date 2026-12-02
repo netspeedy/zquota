@@ -18,7 +18,8 @@ windows.
   and `assets/zquota-social-card.png`) and the docs site's mark and icons
   (`website/src/assets/mark.svg`, and `favicon.svg`, `favicon.ico` and
   `apple-touch-icon.png` in `website/public`); edit the script, not the generated
-  files.
+  files. If you change the headline's words, measure them again with
+  `uv run scripts/readme/measure_headline.py` and update `ADVANCE`.
 - Keep GitHub Actions, labels, Dependabot, and release-drafter metadata under
   `.github/`.
 - Treat `website/` as a first-party release surface, not a throwaway demo. It
