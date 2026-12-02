@@ -17,7 +17,7 @@ export const links = {
   repo: "https://github.com/netspeedy/zquota",
   releases: "https://github.com/netspeedy/zquota/releases",
   issues: "https://github.com/netspeedy/zquota/issues",
-  homebrew: "https://github.com/netspeedy/homebrew-zquota",
+  homebrew: "https://github.com/netspeedy/homebrew-tap",
   source: "https://github.com/netspeedy/zquota/blob/main/zquota.py",
   siteUrl: "https://netspeedy.github.io/zquota/",
   // The APT repository shares the Pages root with the site, so these are absolute: they're

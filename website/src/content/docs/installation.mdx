@@ -17,8 +17,8 @@ installing it needs Python 3.12 or newer. Each stable release publishes:
 - `zquota_<version>-1_all.deb`, a Debian package for every architecture, with the Debian source
   package files beside it
 - `sha256sums.txt`, covering the files above
-- a signed APT repository on this site, and an update to the
-  [Homebrew tap](https://github.com/netspeedy/homebrew-zquota)
+- a signed APT repository on this site, and an update to the zquota formula in the
+  [netspeedy Homebrew tap](https://github.com/netspeedy/homebrew-tap)
 
 Release candidates use tags like `v1.2.3-rc.1` and get a GitHub release of their own, but the APT
 repository and the Homebrew tap only ever carry stable releases.
@@ -28,12 +28,11 @@ repository and the Homebrew tap only ever carry stable releases.
 On macOS or Linux with Homebrew:
 
 ```bash
-brew tap netspeedy/zquota
-brew install zquota
+brew install netspeedy/tap/zquota
 ```
 
-Recent Homebrew asks you to trust a new third-party tap. If the install is refused, run
-`brew trust netspeedy/zquota` once and install again. The formula installs the script as `zquota`
+On recent Homebrew, new third-party taps require explicit trust. If installation is refused, run
+`brew trust netspeedy/tap` once, then install again. The formula installs the script as `zquota`
 and runs it with Homebrew's own Python, so it doesn't matter which `python3` is first on your path.
 
 ## Signed APT repository

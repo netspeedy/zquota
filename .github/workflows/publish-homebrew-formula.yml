@@ -103,7 +103,7 @@ jobs:
         run: |
           version="${{ steps.formula.outputs.version }}"
           sha256="${{ steps.formula.outputs.sha256 }}"
-          tap_repo="${{ github.repository_owner }}/homebrew-zquota"
+          tap_repo="${{ github.repository_owner }}/homebrew-tap"
 
           tmpdir="$(mktemp -d)"
           trap 'rm -rf "${tmpdir}"' EXIT
@@ -111,7 +111,7 @@ jobs:
           gh repo clone "${tap_repo}" "${tmpdir}/tap" -- --depth=1
           mkdir -p "${tmpdir}/tap/Formula"
 
-          # The formula is written here, as the other netspeedy taps' are, so change it here and
+          # The formula is written here, as the other netspeedy formulae are, so change it here and
           # the next stable release publishes it.
           cat > "${tmpdir}/tap/Formula/zquota.rb" <<EOF
           class Zquota < Formula
@@ -142,6 +142,13 @@ jobs:
           git config user.email "45371234+netspeedybot@users.noreply.github.com"
           git add Formula/zquota.rb
           git diff --cached --quiet && echo "No formula changes" && exit 0
-          git commit -m "chore: update formula for v${version}"
+          git commit -m "chore: update zquota formula for v${version}"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${tap_repo}.git"
-          git push
+          # Other tools publish to the same tap, but never to this formula's file, so a rebase is safe.
+          for attempt in $(seq 1 5); do
+            git push && exit 0
+            echo "Push rejected (attempt ${attempt}/5); rebasing onto the tap's latest commit..."
+            sleep $((attempt * 5))
+            git pull --rebase
+          done
+          exit 1
