@@ -18,8 +18,7 @@ windows.
   and `assets/zquota-social-card.png`) and the docs site's mark and icons
   (`website/src/assets/mark.svg`, and `favicon.svg`, `favicon.ico` and
   `apple-touch-icon.png` in `website/public`); edit the script, not the generated
-  files. `netspeedy/homebrew-zquota` carries a copy of the script and the same
-  SVG, so copy generator changes across.
+  files.
 - Keep GitHub Actions, labels, Dependabot, and release-drafter metadata under
   `.github/`.
 - Treat `website/` as a first-party release surface, not a throwaway demo. It
@@ -166,12 +165,13 @@ windows.
   together.
 - The release automation publishes a source archive, Debian package, Debian
   source package files, `sha256sums.txt`, a signed stable APT repository on
-  GitHub Pages, and an updated Homebrew formula to the `homebrew-zquota` tap.
+  GitHub Pages, and an updated Homebrew formula to the shared netspeedy tap,
+  `netspeedy/homebrew-tap`.
 - Keep APT keyring filenames under the `zquota-archive-keyring.*` pattern.
 - The Homebrew formula is written by `.github/workflows/publish-homebrew-formula.yml`,
   which fills in the release tarball's URL and SHA256 and pushes it to
-  `netspeedy/homebrew-zquota`. Change the formula there; the tap's copy is
-  overwritten on each stable release.
+  `Formula/zquota.rb` in `netspeedy/homebrew-tap`. Change the formula there; the
+  tap's copy is overwritten on each stable release.
 - Keep `Makefile` as the contributor-facing source of truth for common local
   validation commands.
 
