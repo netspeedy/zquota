@@ -31,8 +31,8 @@ On macOS or Linux with Homebrew:
 brew install netspeedy/tap/zquota
 ```
 
-On recent Homebrew, new third-party taps require explicit trust. If installation is refused, run
-`brew trust netspeedy/tap` once, then install again. The formula installs the script as `zquota`
+Recent Homebrew won't install from a third-party tap until you trust it. If the install is
+refused, run `brew trust netspeedy/tap` once and try again. The formula installs the script as `zquota`
 and runs it with Homebrew's own Python, so it doesn't matter which `python3` is first on your path.
 
 ## Signed APT repository
