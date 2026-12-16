@@ -194,7 +194,25 @@ windows.
 - `RELEASE_AUTOMATION_TOKEN` (contents and workflows write) pushes the metadata
   commits and the release tags, because a push made with `GITHUB_TOKEN` doesn't
   start the workflows that follow; metadata commits and stable tags fail
-  without it. Publish Homebrew Formula uses it to push to the tap.
+  without it. Publish Homebrew Formula uses it to push to the tap. The
+  `release` Environment holds it, and only `main` and `v*` tags can use it.
+- The APT signing key is `APT_SIGNING_KEY` in the `apt-repository`
+  Environment, which also admits only `main` and `v*` tags. It's
+  `221B6A1CBFEDBA7729642447FAFE8883296F2D29`, which Publish Signed Debian
+  Repository pins by fingerprint and refuses to sign without. Each job that
+  names either Environment first checks for `RELEASE_ENV_PROBE`, which only the
+  Environments hold.
+- Until 31 March 2027 Publish Signed Debian Repository also signs `Release` and
+  `InRelease` with the old key, `DDD921F2DC584A5BD4218FD96946EE31E1313662`, from
+  the `APT_GPG_PRIVATE_KEY` and `APT_GPG_PASSPHRASE` repository secrets,
+  publishes both keys in the keyring and checks that each signature verifies on
+  its own, so machines that only trust the old key keep updating. The repository
+  is only re-signed when that workflow runs, so a change to its signing reaches
+  users with the next stable release or a dispatch with the current stable tag
+  as `release_ref`. After 31 March 2027, merge the `ci/drop-old-apt-key`
+  branch's pull request, dispatch the workflow the same way, and delete the
+  `APT_GPG_PRIVATE_KEY`, `APT_GPG_PASSPHRASE` and `APT_GPG_KEY_ID` repository
+  secrets.
 - The release automation publishes a source archive, Debian package, Debian
   source package files, `sha256sums.txt`, a signed stable APT repository on
   GitHub Pages, and an updated Homebrew formula to the shared netspeedy tap,
@@ -281,6 +299,13 @@ windows.
 - Treat this as a public repository. Workflow changes are security-sensitive.
 - Keep workflow permissions least-privilege.
 - Pull request workflows should validate code, not publish artifacts.
+- The jobs that build in a `debian:trixie` container pull it through
+  `DOCKER_HUB_MIRROR` (mirror.gcr.io, in each workflow's `env`), because Docker
+  Hub refuses GitHub's runners often enough to break CI. Their "Use the Docker
+  Hub mirror" step, before the first `docker run`, points dockerd at the mirror
+  and logs out of Docker Hub; anything the mirror can't serve still comes from
+  Docker Hub, and an empty `DOCKER_HUB_MIRROR` turns the step off. A new job
+  that pulls from Docker Hub gets the same step, copied as it is.
 - Publishing should stay limited to trusted `v*` and `v*-rc.*` tags or explicit
   recovery dispatches.
 - Automation auto-merge may approve and merge only trusted automation authors:
