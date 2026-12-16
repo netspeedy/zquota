@@ -299,6 +299,13 @@ windows.
 - Treat this as a public repository. Workflow changes are security-sensitive.
 - Keep workflow permissions least-privilege.
 - Pull request workflows should validate code, not publish artifacts.
+- The jobs that build in a `debian:trixie` container pull it through
+  `DOCKER_HUB_MIRROR` (mirror.gcr.io, in each workflow's `env`), because Docker
+  Hub refuses GitHub's runners often enough to break CI. Their "Use the Docker
+  Hub mirror" step, before the first `docker run`, points dockerd at the mirror
+  and logs out of Docker Hub; anything the mirror can't serve still comes from
+  Docker Hub, and an empty `DOCKER_HUB_MIRROR` turns the step off. A new job
+  that pulls from Docker Hub gets the same step, copied as it is.
 - Publishing should stay limited to trusted `v*` and `v*-rc.*` tags or explicit
   recovery dispatches.
 - Automation auto-merge may approve and merge only trusted automation authors:
