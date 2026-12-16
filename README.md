@@ -57,9 +57,8 @@ sudo apt update
 sudo apt install zquota
 ```
 
-The repository has a new signing key. Until 31 March 2027 it's also signed with the
-old one, so if you added it before the change, run the first two commands again
-before then to fetch the new keyring.
+The repository's signing key changed on 31 March 2027. If `apt update` says it isn't
+signed, run the first two commands again to fetch the new keyring.
 
 pip can install it straight from the repository:
 
