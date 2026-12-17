@@ -186,15 +186,28 @@ windows.
 - Once the candidate's assets are published, the same run asks
   `scripts/automated-only.sh` whether every release-bearing commit since the
   last stable tag came from Dependabot, Renovate, `github-actions[bot]` or
-  netspeedybot, matched by author email. If so, it tags the same commit stable
+  netspeedybot. A commit counts only when GitHub signed it as well as named it:
+  the author email is one the script lists, GitHub's commits API reports the
+  commit verified, and GitHub's `web-flow` committed it, as on a squash merge.
+  Anyone who can push can type a bot's email into a commit, so the email alone
+  proves nothing. The script asks GitHub through `gh`, so its step needs
+  `GH_TOKEN`, and a commit it gets no answer about counts as a person's. It's
+  byte-identical to the copies in the other netspeedy release repositories;
+  change them together. If every commit counts, it tags the same commit stable
   and waits for the stable Release Assets and Publish Signed Debian Repository
   runs. Otherwise the candidate waits for a manual run of Promote Release
   Candidate with its tag, which is also how to finish an automated run that
   failed before the stable tag was pushed.
-- `RELEASE_AUTOMATION_TOKEN` (contents and workflows write) pushes the metadata
-  commits and the release tags, because a push made with `GITHUB_TOKEN` doesn't
-  start the workflows that follow; metadata commits and stable tags fail
-  without it. Publish Homebrew Formula uses it to push to the tap. The
+- The metadata commit goes to `main` through GitHub's `createCommitOnBranch`
+  (`scripts/github-commit.sh`), so GitHub signs it; don't `git push` a commit to
+  `main` from a workflow.
+- Pull requests are squash-merged only. Merge commits and rebase merges are
+  off in the repository settings, because both keep each commit's own author,
+  which would let a commit naming Dependabot reach `main`.
+- `RELEASE_AUTOMATION_TOKEN` (contents and workflows write) makes the metadata
+  commits and pushes the release tags, because a commit or tag made with
+  `GITHUB_TOKEN` doesn't start the workflows that follow; metadata commits and
+  stable tags fail without it. Publish Homebrew Formula uses it to push to the tap. The
   `release` Environment holds it, and only `main` and `v*` tags can use it.
 - The APT signing key is `APT_SIGNING_KEY` in the `apt-repository`
   Environment, which also admits only `main` and `v*` tags. It's
