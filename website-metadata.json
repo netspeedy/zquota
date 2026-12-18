@@ -1,0 +1,17 @@
+{
+  "site_url": "https://netspeedy.github.io/zquota/",
+  "latest_release": {
+    "tag_name": "v0.1.4",
+    "html_url": "https://github.com/netspeedy/zquota/releases/tag/v0.1.4"
+  },
+  "release_commit": "b5dc2fa096da0d367c8da8a8ba6a205bf2ebb235",
+  "docs_versions": [],
+  "apt_repository": {
+    "available": true,
+    "url": "https://netspeedy.github.io/zquota/",
+    "suite": "stable",
+    "component": "main",
+    "key_url": "https://netspeedy.github.io/zquota/zquota-archive-keyring.gpg",
+    "fingerprint": "221B 6A1C BFED BA77 2964 2447 FAFE 8883 296F 2D29"
+  }
+}

@@ -1,0 +1,20 @@
+Package: zquota
+Version: 0.1.4-1
+Architecture: all
+Maintainer: Simon Oakes <813389+soakes@users.noreply.github.com>
+Installed-Size: 45
+Depends: python3:any (>= 3.12)
+Filename: pool/main/z/zquota/zquota_0.1.4-1_all.deb
+Size: 18968
+MD5sum: 6bc9eadc30cbb0c914e30a5c2316f402
+SHA1: 84a811f3cfa5c8b7d7587e1d10ca05a17922f3ae
+SHA256: 00692cb5976e701b465a5bf0af2ed6fe0eed3c24f0aef936bc2d2fd4578aa68d
+Section: utils
+Priority: optional
+Homepage: https://netspeedy.github.io/zquota/
+Description: Z.ai quota usage and reset-time CLI
+ zquota queries the Z.ai quota endpoint and renders current usage, remaining
+ capacity, and exact reset windows in readable terminal and machine-readable
+ formats. It is useful when the upstream usage charts do not show enough detail
+ about rolling quota resets.
+
