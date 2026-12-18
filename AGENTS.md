@@ -329,10 +329,12 @@ windows.
   `automated-only.sh --commit` on every commit the pull request adds over
   `main` (`scripts/automated-pr.sh`), and skips the pull request for a person
   if any fails, naming the commit in the log and job summary.
-  If the check can't run (GitHub doesn't list or serve the commits, or gives no
-  verdict on one), the run fails and its last step opens the issue "The merge
-  sweep couldn't check bot PRs" (`scripts/automated-pr-issue.sh`), which closes
-  itself once every pull request it names has been checked or closed.
+  Anything else that needs a person (a check that can't run because GitHub
+  doesn't list or serve the commits or gives no verdict on one, a merge or
+  approval GitHub refuses, or a run that fails) goes in the issue "The merge
+  sweep needs attention", which the run's last step opens or adds to
+  (`scripts/automated-pr-issue.sh`) and which closes itself once every pull
+  request it names has merged, been closed or gone through a run cleanly.
 - Never broaden auto-approval to general contributor pull requests.
 - Release and publish tags must point to commits already contained in `main`;
   keep that verification in place.
