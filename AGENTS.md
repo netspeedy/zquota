@@ -324,7 +324,11 @@ windows.
 - Automation auto-merge may approve and merge only trusted automation authors:
   Dependabot and GitHub automation bot accounts explicitly listed in
   `.github/workflows/automation-auto-merge.yml`, and only once Build and
-  Validate has passed for the pull request's current head commit.
+  Validate has passed for the pull request's current head commit. A squash
+  makes a person's commit on a bot's branch the bot's, so it also runs
+  `automated-only.sh --commit` on every commit the pull request adds over
+  `main` (`scripts/automated-pr.sh`), and skips the pull request for a person
+  if any fails, naming the commit in the log and job summary.
 - Never broaden auto-approval to general contributor pull requests.
 - Release and publish tags must point to commits already contained in `main`;
   keep that verification in place.
